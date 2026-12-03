@@ -7,7 +7,7 @@ The ICT Hardware Inventory System is a web-based application for tracking hardwa
 Primary goals:
 - Centralize inventory records
 - Support operational reporting through filters and dashboard summaries
-- Enable authenticated editing workflows through Supabase-backed login
+- Keep inventory views synchronized with live Google Sheets data
 - Provide AI-assisted interactions and voice features where configured
 
 ## 2. Technology Stack
@@ -22,8 +22,10 @@ Visualization and Utilities:
 - html2canvas for image/export workflows
 
 Backend/Data Integrations:
-- Supabase for authentication and data persistence
-- Optional Google Apps Script and sheet sync utilities
+- Google Sheets CSV export as primary inventory source
+- Optional API proxy endpoint: `/api/sheet-csv`
+- Optional Google Apps Script for sheet write-back endpoint configuration
+- Optional Supabase integration for service request persistence
 
 AI/Voice Integrations:
 - Multi-provider AI support via environment configuration
@@ -57,8 +59,9 @@ Inventory Management:
 - Asset detail drawer and item edit/create modal flows
 
 Authentication:
-- Supabase admin login modal for protected edit actions
-- Session-driven control over authenticated actions
+- App-level auth gate is currently disabled (`ADMIN_LOGIN_DISABLED = true`)
+- Inventory add/edit/delete actions are currently available without login
+- Supabase remains optional for service request table persistence where configured
 
 AI Assistant:
 - Chat UI for assistant workflows
@@ -73,6 +76,8 @@ Voice Features:
 
 Inventory objects typically include:
 - id
+- sheetTab
+- sheetRow
 - category
 - deviceType or name
 - status
@@ -89,6 +94,19 @@ Inventory objects typically include:
 
 The dashboard filter engine supports both fixed fields and dynamic detail key/value filtering.
 
+Current live source structure:
+- Primary source: Google Sheet with 13 tabs
+- 12 official hardware categories plus one supplemental tab: `BYOD / Personal`
+- Category-specific parsers map each tab's CSV column layout into a normalized item object
+
+Local override behavior:
+- Fresh inventory is pulled from Google Sheets on load and on manual sync
+- Browser-local overrides are layered on top of sheet data:
+	- `ict_local_edits` for item updates
+	- `ict_local_adds` for locally added records
+	- `ict_local_deletes` for hidden/deleted records
+- Overrides are local to the current browser profile unless external write-back is configured
+
 ## 6. Configuration
 
 Environment variables are used for all sensitive keys.
@@ -102,6 +120,8 @@ Typical variables include:
 - VITE_OPENROUTER_API_KEY
 - VITE_ANTHROPIC_API_KEY
 - VITE_ELEVENLABS_API_KEY
+- VITE_OPENROUTER_MODEL (optional)
+- VITE_ANTHROPIC_MODEL (optional)
 
 Security note:
 - No production secrets should be committed to source control.
@@ -112,10 +132,10 @@ Security note:
 Local development:
 1. Install dependencies
 2. Configure environment variables
-3. Start development server
+3. Start development server (`npm run dev`)
 
 Production build:
-1. Run build command
+1. Run build command (`npm run build`)
 2. Verify generated dist output
 3. Deploy to hosting platform (for example Vercel)
 
@@ -130,7 +150,9 @@ Implemented error handling patterns include:
 
 Recommended validation before release:
 - Dashboard data renders with and without filters
-- Supabase login succeeds/fails with expected messaging
+- Google Sheets fetch succeeds using API proxy and direct fallback
+- Sync button refreshes inventory and updates last-synced indicator
+- Local add/edit/delete overrides persist across page reloads
 - Inventory add/edit flows persist correctly
 - AI chat handles successful and failed provider calls
 - Voice controls start/stop/pause/resume correctly

@@ -99,6 +99,29 @@ Current live source structure:
 - 12 official hardware categories plus one supplemental tab: `BYOD / Personal`
 - Category-specific parsers map each tab's CSV column layout into a normalized item object
 
+Current live snapshot (checked December 3, 2026):
+- Total loaded records: 4,038
+- Status distribution:
+	- Functional: 3,709
+	- For Replacement: 122
+	- Defective: 105
+	- For Upgrade: 90
+	- Unused/Returned: 11
+	- For Repair: 1
+- Campus distribution:
+	- Main: 2,802
+	- RNP: 648
+	- Paseo: 588
+- Category distribution (non-zero categories):
+	- Input Devices: 1,361
+	- Output Devices: 1,035
+	- Computing Devices: 691
+	- Other ICT Hardware: 559
+	- Networking Equipment: 367
+	- Communication Devices: 16
+	- Specialized Devices: 9
+- Note: `BYOD / Personal` tab returned HTTP 400 during this snapshot and did not contribute records.
+
 Local override behavior:
 - Fresh inventory is pulled from Google Sheets on load and on manual sync
 - Browser-local overrides are layered on top of sheet data:

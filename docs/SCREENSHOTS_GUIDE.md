@@ -35,8 +35,8 @@ This guide defines the exact screenshots needed for project documentation, user 
 7. 07_item_edit_modal.png
 - Capture add/edit modal with key fields visible.
 
-8. 08_supabase_login_modal.png
-- Capture Supabase Admin Login modal.
+8. 08_topbar_sync_state.png
+- Capture top bar sync state and refresh control.
 
 9. 09_service_request_modal.png
 - Capture service request modal workflow.

@@ -9,12 +9,11 @@ This system helps ICT teams manage hardware records, monitor inventory health, a
 ### Accessing the App
 1. Open the deployed web URL or local app address.
 2. Wait for the dashboard to finish loading.
+3. Confirm the top bar shows live/synced inventory state.
 
-### Logging In for Admin Actions
-1. Open the Supabase admin login prompt when editing is required.
-2. Enter your email and password.
-3. Select Login.
-4. If authentication succeeds, editing features become available.
+### Editing Access
+- Inventory add, edit, and delete actions are currently enabled without admin login.
+- If your deployment re-enables auth in code, protected actions will require sign-in.
 
 ## 3. Dashboard Usage
 
@@ -38,6 +37,7 @@ After filtering, review:
 - Matched Reports
 - Total Inventory
 - Coverage percentage
+- Live record context from Google Sheets source data
 
 ### Summary Lists
 The dashboard also shows filtered:
@@ -53,6 +53,7 @@ Use chart panels to monitor high-level trends and distribution.
 ### Browsing Records
 1. Open inventory table/list views.
 2. Scroll or search for asset entries.
+3. Use status and campus filters to narrow results.
 
 ### Viewing Details
 1. Select an item.
@@ -63,10 +64,15 @@ Use chart panels to monitor high-level trends and distribution.
 2. Fill required fields.
 3. Save changes.
 
+Note:
+- The app loads from live Google Sheets data and applies browser-local overrides for adds/edits/deletes.
+- Use the Sync button to refresh from the current sheet state.
+
 ## 5. Service and Preventive Maintenance Features
 
 Depending on enabled modules:
 - Create service requests
+- Track service request lifecycle (New, Open, Assigned, In Progress, Waiting for Parts, Resolved, Closed, Cancelled)
 - Track maintenance checklists
 - Export supporting PM data where available
 
@@ -85,8 +91,7 @@ Depending on enabled modules:
 ## 7. Common Issues and Fixes
 
 Login failed:
-- Verify email/password.
-- Confirm Supabase configuration is valid.
+- If auth is enabled in your deployment, verify email/password and Supabase settings.
 
 No AI response:
 - Check configured AI provider and API key in environment settings.
@@ -94,7 +99,8 @@ No AI response:
 
 Data not updating:
 - Refresh the page.
-- Confirm network and backend connectivity.
+- Select Sync in the top bar.
+- Confirm network access to the Google Sheet/API proxy.
 
 ## 8. Best Practices
 

@@ -8,7 +8,7 @@ Target: 8 to 12 minutes
 
 - Show inventory visibility and reporting value
 - Demonstrate filtering and summary workflow
-- Show secure admin login and edit capability
+- Show live Google Sheets data flow and sync behavior
 - Highlight AI and voice enhancements (if configured)
 
 ## Demo Setup Checklist
@@ -17,7 +17,7 @@ Before demo:
 1. Confirm environment variables are set.
 2. Confirm sample inventory data is available.
 3. Ensure internet connection is stable for external integrations.
-4. Prepare at least one admin credential for Supabase login.
+4. Confirm sheet endpoint is reachable and Sync works.
 
 ## Live Demo Flow
 
@@ -48,21 +48,20 @@ Action:
 
 ### 4) Inventory Detail and Edit Flow (2 minutes)
 Script:
-We can open any device record to inspect details and perform updates when authorized.
+We can open any device record to inspect details and perform updates, then refresh from Google Sheets as needed.
 
 Action:
 - Open an item detail view.
 - Trigger edit flow.
-- Show admin login requirement for protected actions.
+- Save a small update and confirm it appears in the table.
 
-### 5) Supabase Admin Login (1 minute)
+### 5) Data Sync Check (1 minute)
 Script:
-Admin authentication secures edit operations and limits changes to authorized users.
+Inventory data is sourced from Google Sheets, and the Sync control pulls fresh records.
 
 Action:
-- Open Supabase login modal.
-- Sign in with demo admin account.
-- Confirm protected action is available.
+- Use top bar Sync.
+- Confirm the last synced indicator updates.
 
 ### 6) AI and Voice Features (Optional, 1 to 2 minutes)
 Script:

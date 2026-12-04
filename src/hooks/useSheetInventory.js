@@ -487,10 +487,22 @@ export function useSheetInventory() {
 
       if (combined.length === 0) throw new Error("No data returned from Google Sheets.");
 
-      // Retrieve local overrides from localStorage
-      const localEdits   = getStoredJSON(LOCAL_EDITS_KEY, {});
-      const localDeletes = new Set(getStoredJSON(LOCAL_DELETES_KEY, []));
-      const localAdds    = getStoredJSON(LOCAL_ADDS_KEY, []);
+      const hasSheetSync = Boolean(getAppsScriptUrl());
+
+      // When sync is configured, Sheet is the source of truth.
+      // Ignore stale local overlays to prevent count drift.
+      if (hasSheetSync) {
+        setStoredJSON(LOCAL_EDITS_KEY, {});
+        setStoredJSON(LOCAL_DELETES_KEY, []);
+        setStoredJSON(LOCAL_ADDS_KEY, []);
+      }
+
+      // Retrieve local overrides only when running in local fallback mode.
+      const localEdits = hasSheetSync ? {} : getStoredJSON(LOCAL_EDITS_KEY, {});
+      const localDeletes = hasSheetSync
+        ? new Set()
+        : new Set(getStoredJSON(LOCAL_DELETES_KEY, []));
+      const localAdds = hasSheetSync ? [] : getStoredJSON(LOCAL_ADDS_KEY, []);
 
       // 1. Filter out deleted items & apply local edits
       let merged = combined

@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useCallback } from "react";
 import { STATUS_COLORS, getCategoryMeta } from "../data/inventoryData";
 import { getColumnsForCategory, DEFAULT_COLUMNS } from "../hooks/useSheetInventory";
+import { getAppsScriptUrl } from "../hooks/useAppsScript";
 import ItemModal from "./ItemModal";
 import ItemDetailDrawer from "./ItemDetailDrawer";
 import QRModal from "./QRModal";
@@ -138,6 +139,7 @@ export default function InventoryTable({ inventory, selectedCategory, onUpdate, 
   const [qrItem, setQrItem] = useState(null);
   const [batchQrOpen, setBatchQrOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const hasSheetSync = Boolean(getAppsScriptUrl());
 
   const setSearch = useCallback((val) => {
     setSearchState(val);
@@ -308,6 +310,10 @@ export default function InventoryTable({ inventory, selectedCategory, onUpdate, 
             {selectedCategory ? <>{meta.icon} {selectedCategory}</> : "All Devices"}
           </h2>
           <p className="inv-subtitle">{filtered.length.toLocaleString()} records · Google Sheets live data</p>
+          <div className={`sync-source-badge ${hasSheetSync ? "sheet" : "local"}`}>
+            <span className="sync-source-dot" />
+            <span>{hasSheetSync ? "Sync Source: Google Sheets" : "Sync Source: Local fallback"}</span>
+          </div>
         </div>
         <div className="inv-header-actions">
           <button className="btn-export" onClick={() => setBatchQrOpen(true)} id="btn-batch-qr" title="Print Sticker Sheets">

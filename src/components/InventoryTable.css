@@ -13,6 +13,12 @@
 [data-theme="dark"] .storage-cell,
 [data-theme="dark"] .meta-label { color: rgba(255, 255, 255, 0.7); }
 
+[data-theme="dark"] .sync-source-badge {
+  background: rgba(28, 10, 18, 0.9);
+  border-color: rgba(212, 175, 55, 0.35);
+  color: rgba(255, 255, 255, 0.86);
+}
+
 [data-theme="dark"] .search-input,
 [data-theme="dark"] .table-wrap,
 [data-theme="dark"] .item-card,
@@ -91,6 +97,40 @@
 }
 
 .inv-subtitle { font-size: 13px; color: #7a5866; margin: 0; font-weight: 500; }
+
+.sync-source-badge {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid #e6d9c8;
+  background: #fffaf3;
+  color: #6a4e58;
+}
+
+.sync-source-badge.sheet {
+  border-color: rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.08);
+  color: #0f766e;
+}
+
+.sync-source-badge.local {
+  border-color: rgba(217, 119, 6, 0.35);
+  background: rgba(245, 158, 11, 0.12);
+  color: #92400e;
+}
+
+.sync-source-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: currentColor;
+  box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 20%, transparent);
+}
 
 .inv-header-actions {
   display: flex;

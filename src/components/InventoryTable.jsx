@@ -246,17 +246,37 @@ export default function InventoryTable({ inventory, selectedCategory, onUpdate, 
     setModalOpen(true);
   }, [onRequireAuth]);
 
-  const handleSave = useCallback((data) => {
+  const handleSave = useCallback(async (data) => {
     if (onRequireAuth && !onRequireAuth()) return;
-    if (editItem) onUpdate(editItem.id, data); else onAdd(data);
-    setModalOpen(false);
-  }, [editItem, onAdd, onUpdate, onRequireAuth]);
+    try {
+      if (editItem) {
+        onUpdate(editItem.id, data);
+      } else {
+        await onAdd(data);
+      }
+      setModalOpen(false);
+    } catch (err) {
+      (onAddToast || (() => {}))({
+        type: "error",
+        message: err?.message || "Could not save item.",
+        duration: 4500,
+      });
+    }
+  }, [editItem, onAdd, onUpdate, onRequireAuth, onAddToast]);
 
-  const handleDelete = useCallback((id) => {
+  const handleDelete = useCallback(async (id) => {
     if (onRequireAuth && !onRequireAuth()) return;
-    onDelete(id);
-    setDeleteConfirm(null);
-  }, [onDelete, onRequireAuth]);
+    try {
+      await onDelete(id);
+      setDeleteConfirm(null);
+    } catch (err) {
+      (onAddToast || (() => {}))({
+        type: "error",
+        message: err?.message || "Could not delete item.",
+        duration: 4500,
+      });
+    }
+  }, [onDelete, onRequireAuth, onAddToast]);
 
   const exportCSV = useCallback(() => {
     const headers = ["Category", "Device Type", ...columns.map((c) => c.label)];

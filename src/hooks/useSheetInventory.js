@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { getAppsScriptUrl, insertSheetRow, deleteSheetRow } from "./useAppsScript";
 
 // The 12 Standard Google Sheet tabs mapping (Tab name + GID)
 export const SHEET_TABS = [
@@ -528,18 +529,44 @@ export function useSheetInventory() {
     setStoredJSON(LOCAL_EDITS_KEY, localEdits);
   }, []);
 
-  const deleteItem = useCallback((id) => {
-    setInventory((prev) => prev.filter((item) => item.id !== id));
+  const deleteItem = useCallback(async (idOrItem) => {
+    const targetItem = typeof idOrItem === "object"
+      ? idOrItem
+      : inventory.find((item) => item.id === idOrItem);
+    const targetId = typeof idOrItem === "object" ? idOrItem?.id : idOrItem;
+
+    if (!targetId) return;
+
+    const appsScriptUrl = getAppsScriptUrl();
+    const tabName = targetItem?.sheetTab || targetItem?.tabCategory || targetItem?.category || "";
+    const canDeleteInSheet = Boolean(appsScriptUrl && targetItem?.sheetRow && tabName);
+
+    if (canDeleteInSheet) {
+      await deleteSheetRow(appsScriptUrl, targetItem.sheetRow, tabName);
+      await fetchSheet();
+      return;
+    }
+
+    setInventory((prev) => prev.filter((item) => item.id !== targetId));
 
     // Save delete to localStorage persistence
     const localDeletes = getStoredJSON(LOCAL_DELETES_KEY, []);
-    if (!localDeletes.includes(id)) {
-      localDeletes.push(id);
+    if (!localDeletes.includes(targetId)) {
+      localDeletes.push(targetId);
       setStoredJSON(LOCAL_DELETES_KEY, localDeletes);
     }
-  }, []);
+  }, [fetchSheet, inventory]);
 
-  const addItem = useCallback((item) => {
+  const addItem = useCallback(async (item) => {
+    const appsScriptUrl = getAppsScriptUrl();
+    const tabName = item?.category || item?.tabCategory || item?.sheetTab || "";
+
+    if (appsScriptUrl && tabName) {
+      await insertSheetRow(appsScriptUrl, item, tabName);
+      await fetchSheet();
+      return null;
+    }
+
     const newItem = { ...item, id: Date.now(), quantity: 1 };
     setInventory((prev) => [newItem, ...prev]);
 
@@ -549,7 +576,7 @@ export function useSheetInventory() {
     setStoredJSON(LOCAL_ADDS_KEY, localAdds);
 
     return newItem;
-  }, []);
+  }, [fetchSheet]);
 
   return { inventory, loading, error, lastSynced, refetch: fetchSheet, addItem, updateItem, deleteItem };
 }

@@ -8,12 +8,8 @@ function parseCSVRow(row) {
   for (let i = 0; i < row.length; i++) {
     const ch = row[i];
     if (ch === '"') {
-      if (inQuotes && row[i + 1] === '"') {
-        current += '"';
-        i++;
-      } else {
-        inQuotes = !inQuotes;
-      }
+      if (inQuotes && row[i + 1] === '"') { current += '"'; i++; }
+      else { inQuotes = !inQuotes; }
     } else if (ch === "," && !inQuotes) {
       result.push(current.trim());
       current = "";
@@ -26,38 +22,36 @@ function parseCSVRow(row) {
 }
 
 const url = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv&gid=${gid}`;
-const res = await fetch(url);
-const text = await res.text();
+const text = await (await fetch(url)).text();
 const lines = text.split(/\r?\n/).filter((l) => l.trim() !== "");
 
-let count = 0;
-const suspects = [];
+const rows = [];
 for (let i = 1; i < lines.length; i++) {
   const cols = parseCSVRow(lines[i]);
-  const deviceType = (cols[0] || "");
-  const campus = (cols[1] || "");
-  const dept = (cols[3] || "");
-
+  const deviceType = cols[0] || "";
+  const campus = cols[1] || "";
+  const dept = cols[3] || "";
   if (!deviceType && !campus && !dept) continue;
   if (deviceType.toLowerCase() === "device type") continue;
-
-  count++;
-
-  const normalized = deviceType.toLowerCase().replace(/\s+/g, " ").trim();
-  if (
-    /total|subtotal|grand/.test(normalized) ||
-    normalized === "" ||
-    normalized.includes("device type") ||
-    normalized.includes("campus") ||
-    normalized.includes("department") ||
-    (campus === "" && dept === "")
-  ) {
-    suspects.push({ row: i + 1, deviceType, campus, dept, raw: lines[i] });
-  }
+  rows.push({ row: i + 1, deviceType, campus, dept, brand: cols[7] || "", model: cols[8] || "", assetTag: cols[11] || "", status: cols[13] || "" });
 }
 
-console.log("COUNT", count);
-console.log("SUSPECTS", suspects.length);
-for (const s of suspects.slice(0, 40)) {
-  console.log(`row ${s.row}: deviceType='${s.deviceType}' campus='${s.campus}' dept='${s.dept}'`);
+console.log("rows", rows.length);
+const byAsset = new Map();
+for (const r of rows) {
+  const k = (r.assetTag || "").trim();
+  if (!k) continue;
+  if (!byAsset.has(k)) byAsset.set(k, []);
+  byAsset.get(k).push(r);
+}
+const dups = [...byAsset.entries()].filter(([,arr]) => arr.length > 1);
+console.log("non-empty asset tags", byAsset.size);
+console.log("duplicate asset tags", dups.length);
+for (const [k, arr] of dups.slice(0, 20)) {
+  console.log(`dup ${k}: ${arr.map(a=>a.row).join(",")}`);
+}
+const emptyAsset = rows.filter(r => !(r.assetTag || "").trim());
+console.log("empty asset rows", emptyAsset.length);
+for (const r of emptyAsset.slice(0, 20)) {
+  console.log(`empty asset row ${r.row}: ${r.deviceType} | ${r.campus} | ${r.dept} | ${r.brand} ${r.model} | ${r.status}`);
 }

@@ -521,7 +521,11 @@ export function useSheetInventory() {
       const localDeletes = hasSheetSync
         ? new Set()
         : new Set(getStoredJSON(LOCAL_DELETES_KEY, []));
-      const localAdds = hasSheetSync ? [] : getStoredJSON(LOCAL_ADDS_KEY, []);
+      const localAdds = [];
+
+      // Local additions should not be replayed across reloads, otherwise
+      // totals can drift from Google Sheets.
+      setStoredJSON(LOCAL_ADDS_KEY, []);
 
       // 1. Filter out deleted items & apply local edits
       let merged = combined
@@ -533,7 +537,7 @@ export function useSheetInventory() {
           return item;
         });
 
-      // 2. Prepend locally added items
+      // 2. Prepend locally added items (currently disabled for count parity)
       merged = [...localAdds, ...merged];
 
       setInventory(merged);
@@ -601,10 +605,7 @@ export function useSheetInventory() {
     const newItem = { ...item, id: Date.now(), quantity: 1 };
     setInventory((prev) => [newItem, ...prev]);
 
-    // Save addition to localStorage persistence
-    const localAdds = getStoredJSON(LOCAL_ADDS_KEY, []);
-    localAdds.unshift(newItem);
-    setStoredJSON(LOCAL_ADDS_KEY, localAdds);
+    // Keep unsynced additions in-session only to avoid persistent count drift.
 
     return newItem;
   }, [fetchSheet]);

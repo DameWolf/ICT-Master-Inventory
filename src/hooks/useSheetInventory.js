@@ -203,30 +203,50 @@ export function getColumnsForCategory(category) {
 }
 
 /**
- * Robustly parse a single CSV row, handling quoted fields with commas inside.
+ * Parse CSV text into records, including rows with quoted commas/newlines.
  */
-function parseCSVRow(row) {
-  const result = [];
+function parseCSVRecords(csvText) {
+  const rows = [];
+  let row = [];
   let current = "";
   let inQuotes = false;
-  for (let i = 0; i < row.length; i++) {
-    const ch = row[i];
+
+  for (let i = 0; i < csvText.length; i++) {
+    const ch = csvText[i];
+
     if (ch === '"') {
-      if (inQuotes && row[i + 1] === '"') {
+      if (inQuotes && csvText[i + 1] === '"') {
         current += '"';
-        i++;
+        i += 1;
       } else {
         inQuotes = !inQuotes;
       }
-    } else if (ch === "," && !inQuotes) {
-      result.push(current.trim());
-      current = "";
-    } else {
-      current += ch;
+      continue;
     }
+
+    if (ch === "," && !inQuotes) {
+      row.push(current.trim());
+      current = "";
+      continue;
+    }
+
+    if ((ch === "\n" || ch === "\r") && !inQuotes) {
+      if (ch === "\r" && csvText[i + 1] === "\n") i += 1;
+      row.push(current.trim());
+      rows.push(row);
+      row = [];
+      current = "";
+      continue;
+    }
+
+    current += ch;
   }
-  result.push(current.trim());
-  return result;
+
+  // Flush trailing field/row.
+  row.push(current.trim());
+  rows.push(row);
+
+  return rows.filter((r) => r.some((field) => String(field || "").trim() !== ""));
 }
 
 /**
@@ -374,15 +394,14 @@ function parseRow(cols, tabName) {
  * Convert a raw CSV text into inventory item objects.
  */
 export function parseSheetCSV(csvText, tabName, startId = 1) {
-  const lines = csvText.split(/\r?\n/).filter((l) => l.trim() !== "");
-  if (lines.length < 2) return [];
+  const rows = parseCSVRecords(csvText);
+  if (rows.length < 2) return [];
 
-  const dataRows = lines.slice(1);
+  const dataRows = rows.slice(1);
   let idCounter = startId;
 
   return dataRows
-    .map((line, lineIndex) => {
-      const cols = parseCSVRow(line);
+    .map((cols, lineIndex) => {
       const deviceType = cols[0] || "";
 
       // Skip blank or pure-header rows

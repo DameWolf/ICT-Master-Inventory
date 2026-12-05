@@ -273,7 +273,7 @@ function parseRow(cols, tabName) {
         storageExtra:  cols[11] || "",
         assetTag:      cols[12] || "",
         assignedUser:  cols[13] || "",
-        status:        cols[14] || "Functional",
+        status:        cols[14] || "",
         remarks:       cols[15] || "",
       };
 
@@ -288,7 +288,7 @@ function parseRow(cols, tabName) {
         storage:       cols[7] || "",
         assetTag:      cols[8] || "",
         assignedUser:  cols[9] || "",
-        status:        cols[10] || "Functional",
+        status:        cols[10] || "",
         remarks:       cols[11] || "",
       };
 
@@ -306,7 +306,7 @@ function parseRow(cols, tabName) {
         mac:           cols[10] || "",
         assetTag:      cols[11] || "",
         deviceName:    cols[12] || "",
-        status:        cols[13] || "Functional",
+        status:        cols[13] || "",
         remarks:       cols[14] || "",
       };
 
@@ -320,7 +320,7 @@ function parseRow(cols, tabName) {
         brand:         cols[6] || "",
         assetTag:      cols[7] || "",
         assignedUser:  cols[8] || "",
-        status:        cols[9] || "Functional",
+        status:        cols[9] || "",
         remarks:       cols[10] || "",
       };
 
@@ -336,7 +336,7 @@ function parseRow(cols, tabName) {
         size:          cols[8] || "",
         assetTag:      cols[9] || "",
         assignedUser:  cols[10] || "",
-        status:        cols[11] || "Functional",
+        status:        cols[11] || "",
         remarks:       cols[12] || "",
       };
 
@@ -352,7 +352,7 @@ function parseRow(cols, tabName) {
         location:      cols[8] || "",
         assetTag:      cols[9] || "",
         assignedUser:  cols[10] || "",
-        status:        cols[11] || "Functional",
+        status:        cols[11] || "",
         remarks:       cols[12] || "",
       };
 
@@ -368,7 +368,7 @@ function parseRow(cols, tabName) {
         voltage:       cols[8] || "",
         assetTag:      cols[9] || "",
         assignedUser:  cols[10] || "",
-        status:        cols[11] || "Functional",
+        status:        cols[11] || "",
         remarks:       cols[12] || "",
       };
 
@@ -384,7 +384,7 @@ function parseRow(cols, tabName) {
         model:         cols[7] || "",
         assetTag:      cols[8] || "",
         assignedUser:  cols[9] || "",
-        status:        cols[10] || "Functional",
+        status:        cols[10] || "",
         remarks:       cols[11] || "",
       };
   }
@@ -409,6 +409,9 @@ export function parseSheetCSV(csvText, tabName, startId = 1) {
       if (deviceType.toLowerCase() === "device type") return null;
 
       const fields = parseRow(cols, tabName);
+      // Skip incomplete placeholder rows that do not have a status in the sheet.
+      if (!String(fields.status || "").trim()) return null;
+
       const currentId = idCounter++;
 
       return {

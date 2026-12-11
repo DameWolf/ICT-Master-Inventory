@@ -436,9 +436,11 @@ export function parseSheetCSV(csvText, tabName, startId = 1) {
 const SPREADSHEET_ID = "1D3-mLBlTAmJVOVgjspEY1w5kbVPrerSZALkyPY_C5UQ";
 
 async function fetchTabCSV(gid) {
+  const cacheBust = Date.now();
+
   // 1. Try local proxy / Vercel serverless function route first
   try {
-    const res = await fetch(`/api/sheet-csv?gid=${gid}`);
+    const res = await fetch(`/api/sheet-csv?gid=${gid}&t=${cacheBust}`, { cache: "no-store" });
     if (res.ok) {
       const text = await res.text();
       if (text && text.trim().length > 0 && !text.trim().startsWith("<!DOCTYPE")) {
@@ -449,8 +451,8 @@ async function fetchTabCSV(gid) {
 
   // 2. Direct fallback to Google Sheets CSV export URL
   try {
-    const directUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/export?format=csv&gid=${gid}`;
-    const res = await fetch(directUrl);
+    const directUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/export?format=csv&gid=${gid}&t=${cacheBust}`;
+    const res = await fetch(directUrl, { cache: "no-store" });
     if (res.ok) {
       const text = await res.text();
       if (text && text.trim().length > 0 && !text.trim().startsWith("<!DOCTYPE")) {

@@ -100,7 +100,7 @@ class AppErrorBoundary extends Component {
 
 function App() {
   const ADMIN_LOGIN_DISABLED = true;
-  const APP_CACHE_BUSTER = "ict_app_cache_v3_google_sheets_primary_2026_12_04";
+  const APP_CACHE_BUSTER = "ict_app_cache_v4_google_sheets_refresh_2026_12_11";
   const SESSION_BOOTSTRAP_KEY = "ict_session_bootstrap_done";
 
   const [selectedCategory, setSelectedCategoryState] = useState(() => {

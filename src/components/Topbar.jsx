@@ -88,7 +88,7 @@ export default function Topbar({
   selectedCategory, onSelectCategory, onHome, onDashboard, onSettings, onScannerOpen, onOpenPMChecklist,
   onOpenServiceRequest,
   inventory = [], lastSynced, onSync, darkMode, onToggleDarkMode, activeView,
-  isAuthenticated = false, userEmail = "", onOpenSupabaseLogin, onSignOut, disableAdminLogin = false,
+  isAuthenticated = false, userEmail = "", onSignOut, disableAdminLogin = false,
 }) {
   const [openGroup, setOpenGroup] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -212,13 +212,9 @@ export default function Topbar({
         )}
 
         {!disableAdminLogin && (
-          isAuthenticated ? (
+          isAuthenticated && (
             <button className="settings-btn" onClick={onSignOut} id="btn-signout" title={`Signed in as ${userEmail || "admin"}`}>
               🚪
-            </button>
-          ) : (
-            <button className="settings-btn" onClick={onOpenSupabaseLogin} id="btn-admin-login" title="Admin Login">
-              🔐
             </button>
           )
         )}

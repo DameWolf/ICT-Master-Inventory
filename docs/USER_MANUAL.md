@@ -91,7 +91,7 @@ Depending on enabled modules:
 ## 7. Common Issues and Fixes
 
 Login failed:
-- If auth is enabled in your deployment, verify email/password and Supabase settings.
+- If auth is enabled in your deployment, verify your configured login credentials and auth settings.
 
 No AI response:
 - Check configured AI provider and API key in environment settings.

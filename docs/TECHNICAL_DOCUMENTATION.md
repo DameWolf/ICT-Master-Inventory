@@ -25,7 +25,6 @@ Backend/Data Integrations:
 - Google Sheets CSV export as primary inventory source
 - Optional API proxy endpoint: `/api/sheet-csv`
 - Optional Google Apps Script for sheet write-back endpoint configuration
-- Optional Supabase integration for service request persistence
 
 AI/Voice Integrations:
 - Multi-provider AI support via environment configuration
@@ -38,7 +37,6 @@ Application layout:
 - src/App.jsx: root-level orchestration
 - src/components/: feature UI modules
 - src/hooks/: reusable business and integration logic
-- src/lib/: external service clients (for example Supabase)
 - src/config/: non-secret defaults and runtime options
 - src/utils/: data transformation/export helpers
 
@@ -61,7 +59,7 @@ Inventory Management:
 Authentication:
 - App-level auth gate is currently disabled (`ADMIN_LOGIN_DISABLED = true`)
 - Inventory add/edit/delete actions are currently available without login
-- Supabase remains optional for service request table persistence where configured
+- Service request persistence is currently browser-local storage based
 
 AI Assistant:
 - Chat UI for assistant workflows
@@ -135,8 +133,6 @@ Local override behavior:
 Environment variables are used for all sensitive keys.
 
 Typical variables include:
-- VITE_SUPABASE_URL
-- VITE_SUPABASE_ANON_KEY
 - VITE_AI_PROVIDER
 - VITE_OPENAI_API_KEY
 - VITE_GEMINI_API_KEY
@@ -185,5 +181,4 @@ Recommended validation before release:
 
 - Keep AI provider fallbacks current with active model IDs
 - Monitor quota limits and billing state for AI providers
-- Review Supabase auth rules and role permissions regularly
 - Add automated UI and integration tests over time

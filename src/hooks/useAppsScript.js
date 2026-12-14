@@ -1,11 +1,22 @@
 const LS_KEY = "ict_apps_script_url";
+const LS_VERSION_KEY = "ict_apps_script_url_version";
+const CURRENT_URL_VERSION = "2";
+const DEPLOYED_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxf8_gK7Bc2SDXCUUkJaWK5-pDE8vbV9nSYAWqZPEtafdd45_W0ZoQRS_zmjMcnnZ6iiA/exec";
 
 export function getAppsScriptUrl() {
-  return localStorage.getItem(LS_KEY) || "";
+  const savedVersion = localStorage.getItem(LS_VERSION_KEY);
+  if (savedVersion !== CURRENT_URL_VERSION) {
+    localStorage.setItem(LS_KEY, DEPLOYED_APPS_SCRIPT_URL);
+    localStorage.setItem(LS_VERSION_KEY, CURRENT_URL_VERSION);
+    return DEPLOYED_APPS_SCRIPT_URL;
+  }
+
+  return localStorage.getItem(LS_KEY) || DEPLOYED_APPS_SCRIPT_URL;
 }
 
 export function setAppsScriptUrl(url) {
   localStorage.setItem(LS_KEY, url);
+  localStorage.setItem(LS_VERSION_KEY, CURRENT_URL_VERSION);
 }
 
 /**
